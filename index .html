@@ -1,0 +1,3281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Andaman &amp; Nicobar Live — Population &amp; Sea Tide Monitor</title>
+    <meta
+      name="description"
+      content="Civic and marine intelligence portal for the Andaman &amp; Nicobar Islands combining a date-adjusted MoSPI 2026 live population tracker, Census 2011 demographics, Little Andaman &amp; Hut Bay spotlight, and real-time Open-Meteo sea tide monitoring."
+    />
+    <meta property="og:title" content="Andaman &amp; Nicobar Live — Population &amp; Sea Tide Monitor" />
+    <meta
+      property="og:description"
+      content="Live IST sea tide &amp; wave monitor for Sri Vijaya Puram and Hut Bay alongside verified 2011 Census and 2026 MoSPI demographic analytics."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23071923'/%3E%3Cpath d='M4 20c3-3.5 6-3.5 9 0s6 3.5 9 0 3.5-2.5 6-1' fill='none' stroke='%230D9488' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.5' fill='%230284C7'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #f4f7f9;
+        --bg-surface: #ffffff;
+        --bg-surface-subtle: #f8fafc;
+        --bg-ocean-deep: #071923;
+        --bg-ocean-mid: #0b2d39;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --border-card: #e2e8f0;
+        --border-strong: #cbd5e1;
+
+        --accent-cyan: #0284c7;
+        --accent-cyan-soft: rgba(2, 132, 199, 0.1);
+        --accent-teal: #0d9488;
+        --accent-teal-soft: rgba(13, 148, 136, 0.1);
+
+        --up-text: #059669;
+        --up-bg: rgba(16, 185, 129, 0.14);
+        --down-text: #e11d48;
+        --down-bg: rgba(244, 63, 94, 0.14);
+        --falling-text: #0369a1;
+        --falling-bg: rgba(2, 132, 199, 0.11);
+        --amber-text: #b45309;
+        --amber-bg: rgba(245, 158, 11, 0.12);
+
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.07);
+        --radius-lg: 14px;
+        --radius-md: 10px;
+        --radius-sm: 8px;
+
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.58;
+        color: var(--text-primary);
+        background-color: var(--bg-canvas);
+        overflow-x: hidden;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--font-sans);
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 2px;
+      }
+
+      .tabular {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding-inline: 18px;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 32px;
+        }
+      }
+
+      /* Sticky Glassmorphic Oceanic Header & Pill Navigation */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(7, 25, 35, 0.86);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        color: #f8fafc;
+        box-shadow: 0 4px 24px rgba(4, 15, 22, 0.24);
+      }
+
+      .header-top-row {
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+
+      .brand-wordmark {
+        font-size: 0.975rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .header-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .ist-clock {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78125rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background-color: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        white-space: nowrap;
+      }
+
+      .ist-clock-date {
+        display: none;
+        color: #94a3b8;
+        font-weight: 500;
+      }
+
+      @media (min-width: 540px) {
+        .ist-clock-date {
+          display: inline;
+        }
+      }
+
+      .header-live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 0.71875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #34d399;
+        white-space: nowrap;
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background-color: #10b981;
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+        animation: livePulse 1.6s infinite ease-in-out;
+        flex-shrink: 0;
+      }
+
+      .is-paused .live-dot {
+        background-color: #f59e0b;
+        animation: none;
+      }
+
+      @keyframes livePulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+        }
+        50% {
+          opacity: 0.45;
+          transform: scale(0.88);
+          box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+        }
+      }
+
+      /* Pill Button Bar */
+      .pill-nav-wrap {
+        border-top: 1px solid rgba(148, 163, 184, 0.12);
+      }
+
+      .pill-nav {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        padding: 8px 0 10px;
+      }
+
+      .pill-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 13px;
+        border-radius: 9999px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background-color: rgba(255, 255, 255, 0.06);
+        color: #cbd5e1;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        scroll-snap-align: start;
+        transition:
+          background 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          transform 140ms ease;
+      }
+
+      .nav-pill svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        opacity: 0.85;
+      }
+
+      .nav-pill:hover {
+        background-color: rgba(255, 255, 255, 0.13);
+        border-color: rgba(148, 163, 184, 0.38);
+        color: #ffffff;
+      }
+
+      .nav-pill:active {
+        transform: scale(0.97);
+      }
+
+      .nav-pill.is-active {
+        background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+        border-color: rgba(45, 212, 191, 0.72);
+        color: #ffffff;
+        box-shadow: 0 2px 12px rgba(13, 148, 136, 0.36);
+      }
+
+      .nav-pill.is-active svg {
+        opacity: 1;
+      }
+
+      /* Full-Screen View Switcher Panels */
+      .view-panel {
+        display: none;
+      }
+
+      .view-panel.is-view-active {
+        display: block;
+        animation: viewFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes viewFadeIn {
+        from {
+          opacity: 0.65;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Hero Oceanic Band */
+      .hero-band {
+        background: linear-gradient(145deg, #071923 0%, #0b2d39 58%, #0e3d4c 100%);
+        color: #f8fafc;
+        padding: 32px 0 44px;
+        min-height: calc(100vh - 64px);
+      }
+
+      @media (min-width: 768px) {
+        .hero-band {
+          padding: 44px 0 56px;
+        }
+      }
+
+      .hero-kicker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #94a3b8;
+        margin-bottom: 12px;
+      }
+
+      .hero-title {
+        font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+        font-weight: 800;
+        color: #ffffff;
+        max-width: 24ch;
+        margin-bottom: 10px;
+      }
+
+      .hero-lead {
+        font-size: 0.96875rem;
+        color: #cbd5e1;
+        max-width: 66ch;
+        margin-bottom: 26px;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: 1.15fr 0.85fr;
+          gap: 24px;
+        }
+      }
+
+      .hero-card {
+        background-color: rgba(7, 25, 35, 0.62);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      @media (min-width: 768px) {
+        .hero-card {
+          padding: 26px;
+        }
+      }
+
+      .hero-card-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .live-status-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.8125rem;
+        color: #cbd5e1;
+      }
+
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #34d399;
+      }
+
+      .live-badge.is-paused {
+        color: #fbbf24;
+      }
+
+      .sim-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sim-btn {
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background-color: rgba(255, 255, 255, 0.06);
+        color: #f8fafc;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .sim-btn:hover {
+        background-color: rgba(255, 255, 255, 0.14);
+        border-color: rgba(148, 163, 184, 0.45);
+      }
+
+      .counter-display-wrap {
+        padding: 18px;
+        border-radius: var(--radius-md);
+        background-color: rgba(4, 15, 22, 0.56);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        transition: background-color 420ms ease, border-color 420ms ease;
+      }
+
+      .counter-display-wrap.flash-up {
+        background-color: rgba(16, 185, 129, 0.18);
+        border-color: rgba(52, 211, 153, 0.6);
+      }
+
+      .counter-display-wrap.flash-down {
+        background-color: rgba(244, 63, 94, 0.18);
+        border-color: rgba(251, 113, 133, 0.6);
+      }
+
+      .counter-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .counter-digits {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(2.35rem, 5.5vw, 4rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: baseline;
+        transition: color 350ms ease;
+      }
+
+      .counter-display-wrap.flash-up .counter-digits {
+        color: #6ee7b7;
+      }
+
+      .counter-display-wrap.flash-down .counter-digits {
+        color: #fda4af;
+      }
+
+      .digit-char {
+        display: inline-block;
+        will-change: transform, opacity;
+      }
+
+      .digit-char.tick-up {
+        animation: digitSlideUp 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .digit-char.tick-down {
+        animation: digitSlideDown 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes digitSlideUp {
+        0% {
+          opacity: 0.25;
+          transform: translateY(8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes digitSlideDown {
+        0% {
+          opacity: 0.25;
+          transform: translateY(-8px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .delta-readout {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+
+      .delta-readout.is-up {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: #6ee7b7;
+      }
+
+      .delta-readout.is-down {
+        background-color: rgba(244, 63, 94, 0.2);
+        color: #fda4af;
+      }
+
+      .counter-meta {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        font-size: 0.8125rem;
+        color: #94a3b8;
+      }
+
+      .baseline-badge {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 14px;
+        padding: 11px 14px;
+        border-radius: var(--radius-md);
+        background-color: rgba(2, 132, 199, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.34);
+        font-size: 0.84375rem;
+        color: #e0f2fe;
+      }
+
+      .baseline-badge strong {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .baseline-formula-note {
+        font-size: 0.78125rem;
+        color: #bae6fd;
+      }
+
+      /* Gender Split Hero Card */
+      .gender-header h2 {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 4px;
+      }
+
+      .gender-header p {
+        font-size: 0.84375rem;
+        color: #94a3b8;
+      }
+
+      .gender-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .gender-stat {
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        background-color: rgba(4, 15, 22, 0.48);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        transition: border-color 350ms ease;
+      }
+
+      .gender-stat.flash-up {
+        border-color: rgba(52, 211, 153, 0.55);
+      }
+
+      .gender-stat.flash-down {
+        border-color: rgba(251, 113, 133, 0.55);
+      }
+
+      .gender-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .gender-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+
+      .swatch-male {
+        background-color: #38bdf8;
+      }
+
+      .swatch-female {
+        background-color: #2dd4bf;
+      }
+
+      .gender-value {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.15;
+        margin-bottom: 4px;
+        transition: color 350ms ease;
+      }
+
+      .gender-stat.flash-up .gender-value {
+        color: #6ee7b7;
+      }
+
+      .gender-stat.flash-down .gender-value {
+        color: #fda4af;
+      }
+
+      .gender-share {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78125rem;
+        color: #94a3b8;
+      }
+
+      .split-bar-track {
+        height: 10px;
+        width: 100%;
+        border-radius: 9999px;
+        overflow: hidden;
+        background-color: rgba(255, 255, 255, 0.12);
+        display: flex;
+        margin-bottom: 10px;
+      }
+
+      .split-bar-male {
+        height: 100%;
+        background-color: #38bdf8;
+        transition: width 350ms ease;
+      }
+
+      .split-bar-female {
+        height: 100%;
+        background-color: #2dd4bf;
+        transition: width 350ms ease;
+      }
+
+      .split-bar-caption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.78125rem;
+        color: #cbd5e1;
+      }
+
+      /* Main App Page Container */
+      main {
+        padding: 28px 0 56px;
+        min-height: calc(100vh - 64px);
+      }
+
+      @media (min-width: 768px) {
+        main {
+          padding: 40px 0 68px;
+        }
+      }
+
+      .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .section-kicker {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-teal);
+        margin-bottom: 4px;
+      }
+
+      .section-title {
+        font-size: clamp(1.375rem, 2.5vw, 1.875rem);
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .section-subtitle {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        max-width: 66ch;
+        margin-top: 4px;
+      }
+
+      .card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: var(--shadow-card);
+      }
+
+      @media (min-width: 768px) {
+        .card {
+          padding: 26px;
+        }
+      }
+
+      .card-kicker {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+
+      .card-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 14px;
+      }
+
+      /* Segmented Controls */
+      .segmented-control {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 4px;
+        background-color: #eef2f6;
+        border: 1px solid var(--border-card);
+        border-radius: 10px;
+      }
+
+      .seg-btn {
+        min-height: 38px;
+        padding: 7px 14px;
+        border-radius: 7px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .seg-btn.is-active {
+        background-color: #ffffff;
+        color: var(--text-primary);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      }
+
+      /* Sea Tide & Marine Monitor */
+      .tide-card-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border-card);
+        margin-bottom: 20px;
+      }
+
+      .tide-meta-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .tide-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .refresh-btn {
+        min-height: 38px;
+        padding: 7px 13px;
+        border-radius: 8px;
+        border: 1px solid var(--border-strong);
+        background-color: #ffffff;
+        color: var(--text-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .refresh-btn:hover {
+        background-color: #f8fafc;
+      }
+
+      .tide-notice {
+        margin-bottom: 16px;
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--amber-bg);
+        border: 1px solid rgba(245, 158, 11, 0.28);
+        color: var(--amber-text);
+        font-size: 0.84375rem;
+        font-weight: 500;
+      }
+
+      .tide-kpis {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+
+      @media (min-width: 640px) {
+        .tide-kpis {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .tide-kpis {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .tide-kpi-box {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-surface-subtle);
+        border: 1px solid var(--border-card);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .tide-kpi-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .tide-kpi-value {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.15;
+      }
+
+      .tide-kpi-sub {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .trend-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        width: fit-content;
+      }
+
+      .trend-pill.is-rising {
+        background-color: var(--up-bg);
+        color: var(--up-text);
+      }
+
+      .trend-pill.is-falling {
+        background-color: var(--falling-bg);
+        color: var(--falling-text);
+      }
+
+      /* Tide SVG Chart */
+      .tide-chart-panel {
+        border: 1px solid var(--border-card);
+        border-radius: var(--radius-md);
+        background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+        padding: 16px;
+        touch-action: pan-y;
+      }
+
+      .tide-chart-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .tide-chart-title {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .tide-readout-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tide-scrub-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 9999px;
+        background-color: #f1f5f9;
+        border: 1px solid var(--border-card);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.78125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .tide-scrub-badge.is-scrubbing {
+        background-color: rgba(2, 132, 199, 0.12);
+        border-color: rgba(2, 132, 199, 0.35);
+        color: #0369a1;
+      }
+
+      .scrub-reset-btn {
+        min-height: 30px;
+        padding: 4px 11px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+
+      .scrub-reset-btn:hover {
+        opacity: 0.92;
+      }
+
+      .scrub-reset-btn:active {
+        transform: scale(0.97);
+      }
+
+      .tide-svg-wrap {
+        width: 100%;
+        position: relative;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .tide-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+        touch-action: none;
+        cursor: crosshair;
+      }
+
+      .tide-live-glow {
+        animation: tideDotPulse 2.2s infinite ease-in-out;
+      }
+
+      @keyframes tideDotPulse {
+        0%,
+        100% {
+          r: 10;
+          opacity: 0.28;
+        }
+        50% {
+          r: 15;
+          opacity: 0.08;
+        }
+      }
+
+      /* District & Little Andaman Grids */
+      .district-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      @media (min-width: 768px) {
+        .district-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .metric-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .metric-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-card);
+      }
+
+      .metric-row:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .metric-key {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .metric-val {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.96875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        text-align: right;
+      }
+
+      .district-pop-bar {
+        height: 6px;
+        width: 100%;
+        border-radius: 9999px;
+        background-color: #e2e8f0;
+        overflow: hidden;
+        margin-top: 16px;
+      }
+
+      .district-pop-fill {
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+      }
+
+      /* Little Andaman Spotlight Layout */
+      .spotlight-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 1024px) {
+        .spotlight-layout {
+          grid-template-columns: 1.55fr 0.95fr;
+        }
+      }
+
+      .spotlight-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      @media (min-width: 640px) {
+        .spotlight-cards {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .card.is-highlighted {
+        border-color: var(--accent-teal);
+      }
+
+      .card-desc {
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-card);
+      }
+
+      .map-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .map-stage {
+        width: 100%;
+        min-height: 250px;
+        border-radius: var(--radius-md);
+        background: radial-gradient(circle at 50% 45%, rgba(2, 132, 199, 0.1), #f1f5f9 85%);
+        border: 1px solid var(--border-card);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+
+      .map-svg {
+        width: 100%;
+        max-width: 240px;
+        height: 240px;
+        overflow: visible;
+      }
+
+      .map-region {
+        cursor: pointer;
+        transition: fill-opacity 160ms ease;
+      }
+
+      .map-readout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.84375rem;
+        color: var(--text-secondary);
+      }
+
+      .map-readout strong {
+        color: var(--text-primary);
+      }
+
+      /* Overview & Languages Grid */
+      .demographics-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (min-width: 1024px) {
+        .demographics-grid {
+          grid-template-columns: 1fr 1.15fr;
+        }
+      }
+
+      .facts-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .fact-tile {
+        padding: 14px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-surface-subtle);
+        border: 1px solid var(--border-card);
+      }
+
+      .fact-label {
+        font-size: 0.78125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+      }
+
+      .fact-number {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.18rem, 2vw, 1.5rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.15;
+      }
+
+      .fact-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .facts-dl {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-card);
+      }
+
+      .facts-dl-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.875rem;
+      }
+
+      .facts-dl-row dt {
+        color: var(--text-secondary);
+      }
+
+      .facts-dl-row dd {
+        margin: 0;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-align: right;
+      }
+
+      .lang-card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .lang-list {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .lang-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .lang-row-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .lang-name {
+        font-size: 0.90625rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .lang-stats {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .lang-stats strong {
+        color: var(--text-primary);
+      }
+
+      .lang-track {
+        height: 9px;
+        width: 100%;
+        border-radius: 9999px;
+        background-color: #e2e8f0;
+        overflow: hidden;
+      }
+
+      .lang-fill {
+        height: 100%;
+        border-radius: 9999px;
+        background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+      }
+
+      .lang-footnote {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-card);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      /* Footer / Sources Full-Screen View */
+      .site-footer {
+        background-color: #ffffff;
+        padding: 36px 0 56px;
+        min-height: calc(100vh - 64px);
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .footer-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.90625rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .footer-meta {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .footer-notes {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        font-size: 0.84375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .footer-notes {
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+      }
+
+      .footer-sources {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 20px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-card);
+        font-size: 0.84375rem;
+      }
+
+      .footer-sources-label {
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .footer-source-link {
+        color: var(--accent-cyan);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 150ms ease;
+      }
+
+      .footer-source-link:hover {
+        color: var(--accent-teal);
+      }
+
+      .is-hidden {
+        display: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-top-row">
+        <a href="#live-population" class="brand-wordmark" data-brand-home="true">Andaman &amp; Nicobar Live</a>
+
+        <div class="header-status">
+          <div class="ist-clock" aria-label="Current Indian Standard Time">
+            <span id="istDateText" class="ist-clock-date">-- --- ----</span>
+            <span id="istTimeText">--:--:-- IST</span>
+          </div>
+          <span id="headerLiveStatus" class="header-live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>ACTIVE</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="pill-nav-wrap">
+        <div class="container">
+          <nav id="pillNav" class="pill-nav" role="tablist" aria-label="Section switcher">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              class="nav-pill is-active"
+              data-view-target="live-population"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Live Population</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="sea-tide"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 2.5-3 5 0"></path>
+                <path d="M2 18c2.5-3 5-3 7.5 0s5 3 7.5 0 2.5-3 5 0"></path>
+                <path d="M2 6c2.5-3 5-3 7.5 0s5 3 7.5 0 2.5-3 5 0"></path>
+              </svg>
+              <span>Sea Tide</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="districts"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>Districts</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="little-andaman"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Little Andaman</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="island-facts"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <span>Island Facts</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="languages"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 8 6 6"></path>
+                <path d="m4 14 6-6 2-3"></path>
+                <path d="M2 5h12"></path>
+                <path d="M7 2h1"></path>
+                <path d="m22 22-5-10-5 10"></path>
+                <path d="M14 18h6"></path>
+              </svg>
+              <span>Languages</span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="nav-pill"
+              data-view-target="sources"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+              <span>Sources</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <section id="live-population" class="hero-band view-panel is-view-active" data-view="live-population">
+      <div class="container">
+        <div class="hero-kicker">
+          <span>Civic &amp; Marine Intelligence Portal</span>
+          <span aria-hidden="true">·</span>
+          <span>MoSPI 2026 Projection &amp; Census 2011</span>
+          <span aria-hidden="true">·</span>
+          <span>Open-Meteo Marine Telemetry</span>
+        </div>
+
+        <h1 class="hero-title">Andaman &amp; Nicobar Live — Population &amp; Sea Tide Monitor</h1>
+        <p class="hero-lead">
+          Real-time demographic tracking anchored to the official MoSPI mid-year 2026 estimate
+          (406,000 as of July 1, 2026 IST) paired with live hourly coastal tide and wave conditions
+          across Sri Vijaya Puram and Hut Bay.
+        </p>
+
+        <div class="hero-grid">
+          <div class="hero-card" aria-live="polite">
+            <div class="hero-card-top">
+              <div class="live-status-group">
+                <span id="liveBadge" class="live-badge">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="liveBadgeText">LIVE</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>Jul 1, 2026 Anchor: <span class="tabular">406,000</span></span>
+              </div>
+              <span class="tabular" style="font-size: 0.78125rem; color: #94a3b8;">10–12s Continuous Pulse</span>
+            </div>
+
+            <div id="counterBox" class="counter-display-wrap">
+              <div class="counter-row">
+                <div id="popCounter" class="counter-digits" aria-label="Live population count">
+                  406,000
+                </div>
+                <div id="deltaBadge" class="delta-readout">
+                  <span id="deltaArrow" aria-hidden="true">•</span>
+                  <span id="deltaText">Baseline 0</span>
+                </div>
+              </div>
+              <div class="counter-meta">
+                <span>Pulse band: <span id="pulseBandRange" class="tabular">±15</span></span>
+                <span aria-hidden="true">·</span>
+                <span>Pulse offset: <span id="netChange" class="tabular">0</span></span>
+                <span aria-hidden="true">·</span>
+                <span>Last tick: <span id="lastTickTime" class="tabular">Initial</span></span>
+              </div>
+            </div>
+
+            <div class="baseline-badge">
+              <span>
+                Official MoSPI Date-Adjusted Estimate:
+                <strong id="dateAdjustedEstimate">406,000</strong>
+              </span>
+              <span class="baseline-formula-note tabular">+2,640/yr (~0.65% · 0.00008371/s)</span>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="gender-header">
+              <h2>Male vs Female Live Split</h2>
+              <p>Dynamically synced with the live Hero Counter (52.71% Male / 47.29% Female).</p>
+            </div>
+
+            <div class="gender-grid">
+              <div id="maleCard" class="gender-stat">
+                <div class="gender-label">
+                  <span>Male</span>
+                  <span class="gender-swatch swatch-male" aria-hidden="true"></span>
+                </div>
+                <div id="maleCount" class="gender-value">214,003</div>
+                <div id="maleShare" class="gender-share">52.71% of total</div>
+              </div>
+
+              <div id="femaleCard" class="gender-stat">
+                <div class="gender-label">
+                  <span>Female</span>
+                  <span class="gender-swatch swatch-female" aria-hidden="true"></span>
+                </div>
+                <div id="femaleCount" class="gender-value">191,997</div>
+                <div id="femaleShare" class="gender-share">47.29% of total</div>
+              </div>
+            </div>
+
+            <div>
+              <div
+                class="split-bar-track"
+                role="img"
+                aria-label="Population split: 52.71% Male and 47.29% Female"
+              >
+                <div id="maleBar" class="split-bar-male" style="width: 52.71%"></div>
+                <div id="femaleBar" class="split-bar-female" style="width: 47.29%"></div>
+              </div>
+              <div class="split-bar-caption">
+                <span>Male <span class="tabular">52.71%</span></span>
+                <span>Sex Ratio: <span class="tabular">876 (2011) · ~897 (2026)</span></span>
+                <span>Female <span class="tabular">47.29%</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="mainViews" class="is-hidden">
+      <!-- View 2: Real-Time Sea Tide & Marine Monitor -->
+      <section id="sea-tide" class="container view-panel" data-view="sea-tide">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Open-Meteo Marine API · Asia/Kolkata (IST)</div>
+            <h2 class="section-title">Real-Time Sea Tide &amp; Marine Monitor</h2>
+            <p class="section-subtitle">
+              Live hourly sea level height (MSL), wave height, tide direction, and 24-hour tidal
+              peaks for major Andaman island ports.
+            </p>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="tide-card-top">
+            <div>
+              <h3 id="tideStationName" class="card-title" style="margin-bottom: 4px">
+                Sri Vijaya Puram (Port Blair)
+              </h3>
+              <div class="tide-meta-line">
+                <span id="tideCoords" class="tabular">11.6234° N, 92.7265° E</span>
+                <span aria-hidden="true">·</span>
+                <span id="tideSyncStatus">Connecting to Open-Meteo Marine API…</span>
+              </div>
+            </div>
+
+            <div class="tide-actions">
+              <div class="segmented-control" role="tablist" aria-label="Select marine monitoring port">
+                <button
+                  class="seg-btn is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-port="port-blair"
+                >
+                  Sri Vijaya Puram (Port Blair)
+                </button>
+                <button
+                  class="seg-btn"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-port="hut-bay"
+                >
+                  Hut Bay (Little Andaman)
+                </button>
+              </div>
+              <button id="refreshTideBtn" class="refresh-btn" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div id="tideFallbackNotice" class="tide-notice is-hidden" role="status"></div>
+
+          <div class="tide-kpis">
+            <div class="tide-kpi-box">
+              <div class="tide-kpi-label">Current Tide Level (MSL)</div>
+              <div id="currentTideVal" class="tide-kpi-value">-- m</div>
+              <div id="currentWaveVal" class="tide-kpi-sub tabular">Wave Height: -- m</div>
+            </div>
+
+            <div class="tide-kpi-box">
+              <div class="tide-kpi-label">Live Tide Trend</div>
+              <div id="tideTrendBadge" class="trend-pill is-rising">Loading trend…</div>
+              <div id="tideTrendSub" class="tide-kpi-sub tabular">Next hour delta: --</div>
+            </div>
+
+            <div class="tide-kpi-box">
+              <div class="tide-kpi-label">Today's Peak High Tide</div>
+              <div id="highTideHeight" class="tide-kpi-value">-- m</div>
+              <div id="highTideTime" class="tide-kpi-sub tabular">Peak time: -- IST</div>
+            </div>
+
+            <div class="tide-kpi-box">
+              <div class="tide-kpi-label">Today's Lowest Low Tide</div>
+              <div id="lowTideHeight" class="tide-kpi-value">-- m</div>
+              <div id="lowTideTime" class="tide-kpi-sub tabular">Low time: -- IST</div>
+            </div>
+          </div>
+
+          <div class="tide-chart-panel">
+            <div class="tide-chart-header">
+              <span class="tide-chart-title">24-Hour Sea Level Curve (IST)</span>
+              <div class="tide-readout-group">
+                <span id="tideScrubBadge" class="tide-scrub-badge">
+                  Slide finger or move cursor along curve
+                </span>
+                <button id="resetTideScrubBtn" class="scrub-reset-btn is-hidden" type="button">
+                  Reset to Live
+                </button>
+              </div>
+            </div>
+            <div class="tide-svg-wrap">
+              <svg
+                id="tideChartSvg"
+                class="tide-svg"
+                viewBox="0 0 720 220"
+                role="img"
+                aria-label="24-hour sea level height chart in meters above mean sea level"
+              ></svg>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- View 3: District-Wise Breakdown -->
+      <section id="districts" class="container view-panel" data-view="districts">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Administrative Districts</div>
+            <h2 class="section-title">District-Wise Demographic Breakdown</h2>
+            <p class="section-subtitle">
+              Verified 2011 Census headcounts alongside 2026 projected estimates across all three
+              districts of the Union Territory.
+            </p>
+          </div>
+        </div>
+
+        <div class="district-grid">
+          <article class="card">
+            <div class="card-kicker">District · HQ: Sri Vijaya Puram</div>
+            <h3 class="card-title">South Andaman</h3>
+            <div class="metric-list">
+              <div class="metric-row">
+                <span class="metric-key">2011 Census</span>
+                <span class="metric-val">238,142</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">2026 Estimate</span>
+                <span class="metric-val">~254,000</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">UT Population Share</span>
+                <span class="metric-val">62.6%</span>
+              </div>
+            </div>
+            <div class="district-pop-bar" aria-hidden="true">
+              <div class="district-pop-fill" style="width: 62.6%"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">District · HQ: Mayabunder</div>
+            <h3 class="card-title">North &amp; Middle Andaman</h3>
+            <div class="metric-list">
+              <div class="metric-row">
+                <span class="metric-key">2011 Census</span>
+                <span class="metric-val">105,597</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">2026 Estimate</span>
+                <span class="metric-val">~112,500</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">UT Population Share</span>
+                <span class="metric-val">27.7%</span>
+              </div>
+            </div>
+            <div class="district-pop-bar" aria-hidden="true">
+              <div class="district-pop-fill" style="width: 27.7%"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-kicker">District · HQ: Car Nicobar</div>
+            <h3 class="card-title">Nicobar</h3>
+            <div class="metric-list">
+              <div class="metric-row">
+                <span class="metric-key">2011 Census</span>
+                <span class="metric-val">36,842</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">2026 Estimate</span>
+                <span class="metric-val">~39,500</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-key">UT Population Share</span>
+                <span class="metric-val">9.7%</span>
+              </div>
+            </div>
+            <div class="district-pop-bar" aria-hidden="true">
+              <div class="district-pop-fill" style="width: 9.7%"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- View 4: Little Andaman & Hut Bay Spotlight -->
+      <section id="little-andaman" class="container view-panel" data-view="little-andaman">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Sub-District &amp; Port Spotlight</div>
+            <h2 class="section-title">Little Andaman &amp; Hut Bay</h2>
+            <p class="section-subtitle">
+              Detailed demographic and geographic profile for Little Andaman Tehsil and its primary
+              harbor settlement, Hut Bay Revenue Village.
+            </p>
+          </div>
+        </div>
+
+        <div class="spotlight-layout">
+          <div class="spotlight-cards">
+            <article class="card is-highlighted">
+              <div class="card-kicker">Tehsil Spotlight · South Andaman District</div>
+              <h3 class="card-title">Little Andaman Tehsil</h3>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span class="metric-key">2011 Census</span>
+                  <span class="metric-val">18,823</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">2026 Estimate</span>
+                  <span class="metric-val">~20,000</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Geographical Area</span>
+                  <span class="metric-val">~707 sq. km</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Literacy Rate</span>
+                  <span class="metric-val">83.4%</span>
+                </div>
+              </div>
+              <p class="card-desc">
+                Southernmost island of the Andaman group separated by the Duncan Passage, comprising
+                coastal settlements, forest reserves, and agricultural villages.
+              </p>
+            </article>
+
+            <article class="card">
+              <div class="card-kicker">Main Revenue Village · Little Andaman HQ</div>
+              <h3 class="card-title">Hut Bay Revenue Village</h3>
+              <div class="metric-list">
+                <div class="metric-row">
+                  <span class="metric-key">2011 Census</span>
+                  <span class="metric-val">7,075</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">2026 Estimate</span>
+                  <span class="metric-val">~7,540</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Households (2011 / Est.)</span>
+                  <span class="metric-val">2,081 / ~2,220</span>
+                </div>
+                <div class="metric-row">
+                  <span class="metric-key">Village Area</span>
+                  <span class="metric-val">~8.9 sq. km</span>
+                </div>
+              </div>
+              <p class="card-desc">
+                Primary port town and administrative hub of Little Andaman, connecting the island to
+                Sri Vijaya Puram (formerly Port Blair) via passenger and cargo ferries.
+              </p>
+            </article>
+          </div>
+
+          <aside class="card map-card" aria-label="Interactive Archipelago Locator">
+            <div>
+              <div class="card-kicker">Interactive Locator</div>
+              <h3 class="card-title" style="margin-bottom: 0">Archipelago Map</h3>
+            </div>
+
+            <div class="map-stage">
+              <svg
+                class="map-svg"
+                viewBox="0 0 220 260"
+                role="img"
+                aria-label="Stylized map of Andaman and Nicobar Islands showing North & Middle Andaman, South Andaman, Little Andaman and Hut Bay, and Nicobar District"
+              >
+                <path
+                  class="map-region"
+                  data-region-key="nma"
+                  tabindex="0"
+                  d="M118 14 C128 18 134 32 130 48 C126 60 120 68 122 82 C124 94 116 105 108 102 C100 98 102 82 104 68 C106 52 106 24 118 14 Z"
+                  fill="var(--accent-cyan)"
+                  fill-opacity="0.32"
+                  stroke="var(--accent-cyan)"
+                  stroke-width="1.5"
+                />
+                <path
+                  class="map-region"
+                  data-region-key="sa"
+                  tabindex="0"
+                  d="M107 109 C116 112 119 124 114 136 C110 144 104 148 98 143 C93 137 96 116 107 109 Z"
+                  fill="var(--accent-cyan)"
+                  fill-opacity="0.48"
+                  stroke="var(--accent-cyan)"
+                  stroke-width="1.5"
+                />
+                <path
+                  class="map-region"
+                  data-region-key="la"
+                  tabindex="0"
+                  d="M95 162 C104 162 110 171 107 183 C104 191 93 192 88 184 C84 176 87 162 95 162 Z"
+                  fill="var(--accent-teal)"
+                  fill-opacity="0.85"
+                  stroke="var(--accent-teal)"
+                  stroke-width="2"
+                />
+                <circle
+                  cx="103"
+                  cy="178"
+                  r="3.5"
+                  fill="#ffffff"
+                  stroke="var(--accent-teal)"
+                  stroke-width="2"
+                />
+                <text x="115" y="182" font-size="10.5" font-weight="700" fill="var(--text-primary)">
+                  Hut Bay · Little Andaman
+                </text>
+
+                <g class="map-region" data-region-key="nicobar" tabindex="0">
+                  <ellipse
+                    cx="105"
+                    cy="210"
+                    rx="6"
+                    ry="5"
+                    fill="var(--accent-cyan)"
+                    fill-opacity="0.34"
+                    stroke="var(--accent-cyan)"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M112 224 C118 224 123 230 120 237 C116 241 110 239 109 233 C108 228 110 225 112 224 Z"
+                    fill="var(--accent-cyan)"
+                    fill-opacity="0.34"
+                    stroke="var(--accent-cyan)"
+                    stroke-width="1.5"
+                  />
+                  <path
+                    d="M123 241 C130 241 135 248 131 255 C126 258 119 255 119 248 C119 244 121 241 123 241 Z"
+                    fill="var(--accent-cyan)"
+                    fill-opacity="0.34"
+                    stroke="var(--accent-cyan)"
+                    stroke-width="1.5"
+                  />
+                </g>
+
+                <text x="14" y="56" font-size="9.5" fill="var(--text-muted)">North &amp; Middle</text>
+                <text x="14" y="130" font-size="9.5" fill="var(--text-muted)">South Andaman</text>
+                <text x="14" y="236" font-size="9.5" fill="var(--text-muted)">Nicobar Group</text>
+              </svg>
+            </div>
+
+            <div class="map-readout">
+              <span id="mapSelectedName"><strong>Little Andaman &amp; Hut Bay</strong></span>
+              <span id="mapSelectedStat" class="tabular">18,823 (2011) · ~20,000 (2026)</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- View 5: Island Facts (Census 2011 & Geography Overview) -->
+      <section id="island-facts" class="container view-panel" data-view="island-facts">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Verified Government of India Data</div>
+            <h2 class="section-title">Island Facts &amp; Census Overview</h2>
+            <p class="section-subtitle">
+              Official Census of India 2011 baselines, MoSPI 2026 projection parameters, and
+              territory geography statistics.
+            </p>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="card-kicker">Key Overview · Verified Statistics</div>
+          <h3 class="card-title">Census &amp; Territory Profile</h3>
+
+          <div class="facts-grid">
+            <div class="fact-tile">
+              <div class="fact-label">2011 Census Total</div>
+              <div class="fact-number">380,581</div>
+              <div class="fact-sub">202,871 M · 177,710 F</div>
+            </div>
+
+            <div class="fact-tile">
+              <div class="fact-label">MoSPI Mid-Year 2026</div>
+              <div class="fact-number">406,000</div>
+              <div class="fact-sub">Anchor: Jul 1, 2026</div>
+            </div>
+
+            <div class="fact-tile">
+              <div class="fact-label">Total Islands</div>
+              <div class="fact-number">836</div>
+              <div class="fact-sub">islands/islets · 31 inhabited</div>
+            </div>
+
+            <div class="fact-tile">
+              <div class="fact-label">Total Area</div>
+              <div class="fact-number">8,249</div>
+              <div class="fact-sub">sq. km geographical area</div>
+            </div>
+          </div>
+
+          <dl class="facts-dl">
+            <div class="facts-dl-row">
+              <dt>Capital City</dt>
+              <dd>Sri Vijaya Puram (formerly Port Blair)</dd>
+            </div>
+            <div class="facts-dl-row">
+              <dt>Literacy Rate (2011 Census)</dt>
+              <dd class="tabular">86.63% (Male: 90.27% · Female: 82.43%)</dd>
+            </div>
+            <div class="facts-dl-row">
+              <dt>Sex Ratio</dt>
+              <dd class="tabular">876 (2011 Census) · ~897 projected (2026)</dd>
+            </div>
+            <div class="facts-dl-row">
+              <dt>Official Net Growth Rate</dt>
+              <dd class="tabular">+2,640 / year (~0.65%)</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <!-- View 6: Official Spoken Languages -->
+      <section id="languages" class="container view-panel" data-view="languages">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Census of India Linguistic Breakdown</div>
+            <h2 class="section-title">Official Spoken Languages</h2>
+            <p class="section-subtitle">
+              Mother-tongue proportions across the Andaman &amp; Nicobar Islands scaled to today's
+              MoSPI Date-Adjusted Baseline.
+            </p>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="lang-card-header">
+            <div>
+              <div class="card-kicker">Census of India Linguistic Share</div>
+              <h3 class="card-title" style="margin-bottom: 0">Language Distribution</h3>
+            </div>
+
+            <div class="segmented-control" role="tablist" aria-label="Sort languages">
+              <button
+                class="seg-btn is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-lang-sort="share"
+              >
+                By Share
+              </button>
+              <button
+                class="seg-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-lang-sort="alpha"
+              >
+                A–Z
+              </button>
+            </div>
+          </div>
+
+          <div id="languageList" class="lang-list"></div>
+
+          <p class="lang-footnote">
+            Census of India linguistic shares totaling 100.00%. Estimated speaker counts scale
+            proportionally to today's Date-Adjusted Baseline (<span id="langBaseNote" class="tabular">406,000</span>).
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <!-- View 7: Official Govt Sources & Methodology -->
+    <footer id="sources" class="site-footer view-panel" data-view="sources">
+      <div class="container footer-grid">
+        <div class="section-header" style="margin-bottom: 6px;">
+          <div>
+            <div class="section-kicker">Transparency &amp; Data Attribution</div>
+            <h2 class="section-title">Official Government Sources &amp; Methodology</h2>
+          </div>
+        </div>
+
+        <div class="footer-top">
+          <span>Andaman &amp; Nicobar Live — Population &amp; Sea Tide Monitor</span>
+          <span class="footer-meta">Civic &amp; Marine Intelligence Portal · Single-File Static Edition</span>
+        </div>
+
+        <div class="footer-notes">
+          <p>
+            <strong>Demographic Methodology:</strong> The baseline figure is dynamically calculated
+            using the official MoSPI 2026 demographic projection (406,000 as of July 1, 2026 IST)
+            and an annual net growth rate of ~0.65% (+2,640/year). The 10–12 second live pulse
+            simulates real-time demographic movement within ±15 of today's calculated baseline.
+          </p>
+          <p>
+            <strong>Marine Safety Disclaimer:</strong> Sea level height and wave data are retrieved
+            from Open-Meteo Marine Forecast models for informational awareness only. Mariners, boat
+            operators, and coastal travelers must cross-check official
+            <strong>INCOIS</strong> and <strong>Port Management Board (PMB)</strong> advisories
+            prior to undertaking any sea voyage.
+          </p>
+        </div>
+
+        <div class="footer-sources">
+          <span class="footer-sources-label">Official Sources:</span>
+          <a
+            href="https://censusindia.gov.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-source-link"
+          >
+            Census of India
+          </a>
+          <a
+            href="https://www.mospi.gov.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-source-link"
+          >
+            MoSPI
+          </a>
+          <a
+            href="https://www.andaman.gov.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-source-link"
+          >
+            Andaman &amp; Nicobar Administration
+          </a>
+          <a
+            href="https://open-meteo.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-source-link"
+          >
+            Open-Meteo Marine Forecast Data
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // =========================================================
+        // 1. LIVE IST DIGITAL CLOCK (Asia/Kolkata)
+        // =========================================================
+        var istDateTextEl = document.getElementById("istDateText");
+        var istTimeTextEl = document.getElementById("istTimeText");
+
+        function getIstParts(date) {
+          var fmt = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Kolkata",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23"
+          });
+          var parts = {};
+          fmt.formatToParts(date).forEach(function (p) {
+            if (p.type !== "literal") parts[p.type] = p.value;
+          });
+          var monthFmt = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Kolkata",
+            month: "short"
+          });
+          parts.monthShort = monthFmt.format(date);
+          return parts;
+        }
+
+        function updateIstClock() {
+          var p = getIstParts(new Date());
+          istDateTextEl.textContent = p.day + " " + p.monthShort + " " + p.year;
+          istTimeTextEl.textContent = p.hour + ":" + p.minute + ":" + p.second + " IST";
+        }
+
+        updateIstClock();
+        setInterval(updateIstClock, 1000);
+
+        // =========================================================
+        // 2. HYBRID REAL-TIME POPULATION ENGINE (10-12s Pulse)
+        // =========================================================
+        var ANCHOR_TIMESTAMP_MS = Date.parse("2026-07-01T00:00:00+05:30");
+        var ANCHOR_POP = 406000;
+        var GROWTH_PER_SECOND = 0.00008371; // +2,640/yr (~0.65%)
+        var PULSE_LIMIT = 15;
+        var MALE_RATIO = 0.5271;
+
+        function getDateAdjustedBaseline() {
+          var elapsedSeconds = (Date.now() - ANCHOR_TIMESTAMP_MS) / 1000;
+          return Math.round(ANCHOR_POP + elapsedSeconds * GROWTH_PER_SECOND);
+        }
+
+        function formatNumber(num) {
+          return num.toLocaleString("en-US");
+        }
+
+        function formatClockShort(date) {
+          return date.toLocaleTimeString("en-US", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+          }) + " IST";
+        }
+
+        var dateAdjustedBaseline = getDateAdjustedBaseline();
+        var pulseOffset = 0;
+        var currentPop = dateAdjustedBaseline;
+        var prevPopString = formatNumber(currentPop);
+        var timerId = null;
+        var flashTimeoutId = null;
+
+        var popCounterEl = document.getElementById("popCounter");
+        var counterBoxEl = document.getElementById("counterBox");
+        var dateAdjustedEstimateEl = document.getElementById("dateAdjustedEstimate");
+        var pulseBandRangeEl = document.getElementById("pulseBandRange");
+        var langBaseNoteEl = document.getElementById("langBaseNote");
+        var deltaBadgeEl = document.getElementById("deltaBadge");
+        var deltaArrowEl = document.getElementById("deltaArrow");
+        var deltaTextEl = document.getElementById("deltaText");
+        var netChangeEl = document.getElementById("netChange");
+        var lastTickTimeEl = document.getElementById("lastTickTime");
+
+        var maleCountEl = document.getElementById("maleCount");
+        var femaleCountEl = document.getElementById("femaleCount");
+        var maleShareEl = document.getElementById("maleShare");
+        var femaleShareEl = document.getElementById("femaleShare");
+        var maleBarEl = document.getElementById("maleBar");
+        var femaleBarEl = document.getElementById("femaleBar");
+        var maleCardEl = document.getElementById("maleCard");
+        var femaleCardEl = document.getElementById("femaleCard");
+
+        function updateBaselineReadouts(baseline) {
+          var formatted = formatNumber(baseline);
+          dateAdjustedEstimateEl.textContent = formatted;
+          pulseBandRangeEl.textContent =
+            formatNumber(baseline - PULSE_LIMIT) + " – " + formatNumber(baseline + PULSE_LIMIT);
+          if (langBaseNoteEl) {
+            langBaseNoteEl.textContent = formatted;
+          }
+        }
+
+        function renderDigits(newStr, oldStr, direction) {
+          popCounterEl.innerHTML = "";
+          var maxLen = newStr.length;
+          var paddedOld = oldStr.padStart(maxLen, " ");
+
+          for (var i = 0; i < maxLen; i++) {
+            var ch = newStr.charAt(i);
+            var span = document.createElement("span");
+            span.className = "digit-char";
+            span.textContent = ch;
+
+            if (ch !== paddedOld.charAt(i) && ch !== ",") {
+              if (direction > 0) span.classList.add("tick-up");
+              else if (direction < 0) span.classList.add("tick-down");
+            }
+            popCounterEl.appendChild(span);
+          }
+        }
+
+        function updateGenderSplit(pop) {
+          var male = Math.round(pop * MALE_RATIO);
+          var female = pop - male;
+          var malePct = ((male / pop) * 100).toFixed(2);
+          var femalePct = (100 - parseFloat(malePct)).toFixed(2);
+
+          maleCountEl.textContent = formatNumber(male);
+          femaleCountEl.textContent = formatNumber(female);
+          maleShareEl.textContent = malePct + "% of total";
+          femaleShareEl.textContent = femalePct + "% of total";
+          maleBarEl.style.width = malePct + "%";
+          femaleBarEl.style.width = femalePct + "%";
+        }
+
+        function triggerFlash(direction) {
+          counterBoxEl.classList.remove("flash-up", "flash-down");
+          maleCardEl.classList.remove("flash-up", "flash-down");
+          femaleCardEl.classList.remove("flash-up", "flash-down");
+          deltaBadgeEl.classList.remove("is-up", "is-down");
+
+          void counterBoxEl.offsetWidth;
+
+          if (direction > 0) {
+            counterBoxEl.classList.add("flash-up");
+            maleCardEl.classList.add("flash-up");
+            femaleCardEl.classList.add("flash-up");
+            deltaBadgeEl.classList.add("is-up");
+          } else if (direction < 0) {
+            counterBoxEl.classList.add("flash-down");
+            maleCardEl.classList.add("flash-down");
+            femaleCardEl.classList.add("flash-down");
+            deltaBadgeEl.classList.add("is-down");
+          }
+
+          if (flashTimeoutId) clearTimeout(flashTimeoutId);
+          flashTimeoutId = setTimeout(function () {
+            counterBoxEl.classList.remove("flash-up", "flash-down");
+            maleCardEl.classList.remove("flash-up", "flash-down");
+            femaleCardEl.classList.remove("flash-up", "flash-down");
+          }, 950);
+        }
+
+        function performTick() {
+          dateAdjustedBaseline = getDateAdjustedBaseline();
+          updateBaselineReadouts(dateAdjustedBaseline);
+
+          var step = Math.random() < 0.65 ? 1 : 2;
+          var direction;
+
+          if (pulseOffset + step > PULSE_LIMIT) {
+            direction = -1;
+          } else if (pulseOffset - step < -PULSE_LIMIT) {
+            direction = 1;
+          } else {
+            var upProbability = 0.5 - pulseOffset / (PULSE_LIMIT * 2);
+            direction = Math.random() < upProbability ? 1 : -1;
+          }
+
+          var delta = direction * step;
+          pulseOffset = Math.max(-PULSE_LIMIT, Math.min(PULSE_LIMIT, pulseOffset + delta));
+
+          var nextPop = dateAdjustedBaseline + pulseOffset;
+          var actualDiff = nextPop - currentPop;
+          var flashDirection = actualDiff >= 0 ? (actualDiff > 0 ? 1 : direction) : -1;
+
+          var nextStr = formatNumber(nextPop);
+          renderDigits(nextStr, prevPopString, flashDirection);
+          prevPopString = nextStr;
+          currentPop = nextPop;
+
+          updateGenderSplit(currentPop);
+          triggerFlash(flashDirection);
+
+          deltaArrowEl.textContent = delta > 0 ? "▲" : "▼";
+          deltaTextEl.textContent = (delta > 0 ? "+" : "") + delta + " pulse";
+          netChangeEl.textContent = (pulseOffset > 0 ? "+" : "") + pulseOffset;
+          lastTickTimeEl.textContent = formatClockShort(new Date());
+
+          scheduleNextTick();
+        }
+
+        function scheduleNextTick() {
+          if (timerId) clearTimeout(timerId);
+          var intervalMs = 10000 + Math.floor(Math.random() * 2001);
+          timerId = setTimeout(performTick, intervalMs);
+        }
+
+        updateBaselineReadouts(dateAdjustedBaseline);
+        renderDigits(prevPopString, prevPopString, 0);
+        updateGenderSplit(currentPop);
+        scheduleNextTick();
+
+        // =========================================================
+        // 3. REAL-TIME SEA TIDE & MARINE MONITOR (Open-Meteo API)
+        // =========================================================
+        var PORTS = {
+          "port-blair": {
+            id: "port-blair",
+            name: "Sri Vijaya Puram (Port Blair)",
+            lat: 11.6234,
+            lon: 92.7265,
+            coordsLabel: "11.6234° N, 92.7265° E",
+            baseAmp: 0.92,
+            phaseShift: 1.4
+          },
+          "hut-bay": {
+            id: "hut-bay",
+            name: "Hut Bay (Little Andaman)",
+            lat: 10.5925,
+            lon: 92.5432,
+            coordsLabel: "10.5925° N, 92.5432° E",
+            baseAmp: 0.86,
+            phaseShift: 1.85
+          }
+        };
+
+        var activePortKey = "port-blair";
+        var tideCache = {};
+        var activeController = null;
+
+        var tideStationNameEl = document.getElementById("tideStationName");
+        var tideCoordsEl = document.getElementById("tideCoords");
+        var tideSyncStatusEl = document.getElementById("tideSyncStatus");
+        var tideFallbackNoticeEl = document.getElementById("tideFallbackNotice");
+        var currentTideValEl = document.getElementById("currentTideVal");
+        var currentWaveValEl = document.getElementById("currentWaveVal");
+        var tideTrendBadgeEl = document.getElementById("tideTrendBadge");
+        var tideTrendSubEl = document.getElementById("tideTrendSub");
+        var highTideHeightEl = document.getElementById("highTideHeight");
+        var highTideTimeEl = document.getElementById("highTideTime");
+        var lowTideHeightEl = document.getElementById("lowTideHeight");
+        var lowTideTimeEl = document.getElementById("lowTideTime");
+        var tideScrubBadgeEl = document.getElementById("tideScrubBadge");
+        var resetTideScrubBtnEl = document.getElementById("resetTideScrubBtn");
+        var tideChartSvgEl = document.getElementById("tideChartSvg");
+        var portButtons = document.querySelectorAll("[data-port]");
+        var refreshTideBtn = document.getElementById("refreshTideBtn");
+
+        var currentChartState = null;
+        var isChartDragging = false;
+        var isScrubbingActive = false;
+
+        function formatMeters(val, signed) {
+          if (val === null || val === undefined || isNaN(val)) return "-- m";
+          var num = Number(val).toFixed(2);
+          if (signed && Number(val) > 0) return "+" + num + " m";
+          return num + " m";
+        }
+
+        function formatHour12(hour24) {
+          var h = hour24 % 24;
+          var suffix = h >= 12 ? "PM" : "AM";
+          var h12 = h % 12 === 0 ? 12 : h % 12;
+          return h12 + ":00 " + suffix;
+        }
+
+        function formatTimeFloat12(hourFloat) {
+          var totalMins = Math.round(Math.max(0, Math.min(23.75, hourFloat)) * 60);
+          var h24 = Math.floor(totalMins / 60) % 24;
+          var mins = totalMins % 60;
+          var suffix = h24 >= 12 ? "PM" : "AM";
+          var h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+          return (
+            String(h12).padStart(2, "0") + ":" + String(mins).padStart(2, "0") + " " + suffix + " IST"
+          );
+        }
+
+        function parseIsoHour(isoStr) {
+          var parts = isoStr.split("T");
+          if (parts.length < 2) return 0;
+          return parseInt(parts[1].slice(0, 2), 10) || 0;
+        }
+
+        function buildSyntheticTideFallback(port) {
+          var p = getIstParts(new Date());
+          var dateStr = p.year + "-" + p.month + "-" + p.day;
+          var times = [];
+          var heights = [];
+          var waves = [];
+
+          for (var h = 0; h < 48; h++) {
+            var dayOffset = h >= 24 ? 1 : 0;
+            var d = new Date(Date.now() + dayOffset * 86400000);
+            var dp = getIstParts(d);
+            var hh = String(h % 24).padStart(2, "0");
+            times.push(dp.year + "-" + dp.month + "-" + dp.day + "T" + hh + ":00");
+
+            var tide =
+              port.baseAmp * Math.sin((2 * Math.PI * h) / 12.42 + port.phaseShift) +
+              0.18 * Math.cos((2 * Math.PI * h) / 24.8 + 0.6);
+            heights.push(Number(tide.toFixed(2)));
+            waves.push(Number((0.75 + 0.25 * Math.sin((2 * Math.PI * h) / 16 + 0.4)).toFixed(2)));
+          }
+
+          return {
+            hourly: {
+              time: times,
+              sea_level_height_msl: heights,
+              wave_height: waves
+            },
+            isFallback: true,
+            refDate: dateStr
+          };
+        }
+
+        // Smooth Catmull-Rom interpolation matching the SVG Bézier curve height
+        function interpolateCurveValue(todayHours, hourFloat, field) {
+          var clamped = Math.max(0, Math.min(23, hourFloat));
+          var i = Math.floor(clamped);
+          var t = clamped - i;
+          if (i >= todayHours.length - 1) {
+            return todayHours[todayHours.length - 1][field];
+          }
+
+          var v0 = todayHours[i === 0 ? 0 : i - 1][field];
+          var v1 = todayHours[i][field];
+          var v2 = todayHours[i + 1][field];
+          var v3 = todayHours[i + 2 < todayHours.length ? i + 2 : i + 1][field];
+
+          if (v1 === null || v2 === null) return v1;
+          if (v0 === null) v0 = v1;
+          if (v3 === null) v3 = v2;
+
+          var t2 = t * t;
+          var t3 = t2 * t;
+          return (
+            0.5 *
+            (2 * v1 +
+              (-v0 + v2) * t +
+              (2 * v0 - 5 * v1 + 4 * v2 - v3) * t2 +
+              (-v0 + 3 * v1 - 3 * v2 + v3) * t3)
+          );
+        }
+
+        function updateChartMarker(hourFloat, isScrub) {
+          if (!currentChartState) return;
+          var s = currentChartState;
+          var clamped = Math.max(0, Math.min(23, hourFloat));
+          var tideVal = interpolateCurveValue(s.todayHours, clamped, "seaLevel");
+          var waveVal = interpolateCurveValue(s.todayHours, clamped, "waveHeight");
+
+          var cx = s.padL + (clamped / 23) * s.plotW;
+          var cy = s.padT + ((s.yMax - tideVal) / (s.yMax - s.yMin)) * s.plotH;
+
+          var guideEl = document.getElementById("tideGuideLine");
+          var glowEl = document.getElementById("tideDotGlow");
+          var coreEl = document.getElementById("tideDotCore");
+          var labelEl = document.getElementById("tideDotLabel");
+
+          if (guideEl) {
+            guideEl.setAttribute("x1", cx.toFixed(1));
+            guideEl.setAttribute("x2", cx.toFixed(1));
+            guideEl.setAttribute("stroke", isScrub ? "#0284C7" : "#0D9488");
+          }
+          if (glowEl) {
+            glowEl.setAttribute("cx", cx.toFixed(1));
+            glowEl.setAttribute("cy", cy.toFixed(1));
+            glowEl.setAttribute("fill", isScrub ? "#0284C7" : "#0D9488");
+          }
+          if (coreEl) {
+            coreEl.setAttribute("cx", cx.toFixed(1));
+            coreEl.setAttribute("cy", cy.toFixed(1));
+            coreEl.setAttribute("fill", isScrub ? "#0284C7" : "#0D9488");
+          }
+          if (labelEl) {
+            var labelAnchor = cx > s.W - 120 ? "end" : cx < s.padL + 90 ? "start" : "middle";
+            var labelY = cy - 14 < s.padT + 10 ? cy + 20 : cy - 12;
+            labelEl.setAttribute("x", cx.toFixed(1));
+            labelEl.setAttribute("y", labelY.toFixed(1));
+            labelEl.setAttribute("text-anchor", labelAnchor);
+            labelEl.textContent =
+              (isScrub ? formatTimeFloat12(clamped).replace(" IST", "") : "Now") +
+              " · " +
+              formatMeters(tideVal, true);
+          }
+
+          if (isScrub) {
+            isScrubbingActive = true;
+            tideScrubBadgeEl.classList.add("is-scrubbing");
+            tideScrubBadgeEl.textContent =
+              formatTimeFloat12(clamped) +
+              " · Tide: " +
+              formatMeters(tideVal, true) +
+              (waveVal !== null ? " · Wave: " + formatMeters(waveVal, false) : "");
+            resetTideScrubBtnEl.classList.remove("is-hidden");
+          } else {
+            isScrubbingActive = false;
+            tideScrubBadgeEl.classList.remove("is-scrubbing");
+            tideScrubBadgeEl.textContent =
+              "Live (" +
+              formatTimeFloat12(clamped) +
+              ") · Tide: " +
+              formatMeters(tideVal, true);
+            resetTideScrubBtnEl.classList.add("is-hidden");
+          }
+        }
+
+        function handleScrubClientX(clientX) {
+          if (!currentChartState) return;
+          var rect = tideChartSvgEl.getBoundingClientRect();
+          if (!rect || rect.width <= 0) return;
+
+          var svgX = ((clientX - rect.left) / rect.width) * currentChartState.W;
+          var rawHour =
+            ((svgX - currentChartState.padL) / currentChartState.plotW) * 23;
+          var snappedHour = Math.round(Math.max(0, Math.min(23, rawHour)) * 4) / 4;
+          updateChartMarker(snappedHour, true);
+        }
+
+        function resetChartToLive() {
+          if (!currentChartState) return;
+          var ist = getIstParts(new Date());
+          var liveHour = (parseInt(ist.hour, 10) || 0) + (parseInt(ist.minute, 10) || 0) / 60;
+          currentChartState.liveHourFloat = liveHour;
+          updateChartMarker(liveHour, false);
+        }
+
+        resetTideScrubBtnEl.addEventListener("click", function () {
+          resetChartToLive();
+        });
+
+        // Full Touch & Pointer Scrubbing on 24h Tide SVG
+        tideChartSvgEl.addEventListener("pointerdown", function (e) {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          isChartDragging = true;
+          if (tideChartSvgEl.setPointerCapture) {
+            try {
+              tideChartSvgEl.setPointerCapture(e.pointerId);
+            } catch (err) {}
+          }
+          handleScrubClientX(e.clientX);
+        });
+
+        tideChartSvgEl.addEventListener("pointermove", function (e) {
+          if (isChartDragging || e.pointerType === "mouse") {
+            handleScrubClientX(e.clientX);
+          }
+        });
+
+        tideChartSvgEl.addEventListener("pointerup", function () {
+          isChartDragging = false;
+        });
+
+        tideChartSvgEl.addEventListener("pointercancel", function () {
+          isChartDragging = false;
+        });
+
+        tideChartSvgEl.addEventListener(
+          "touchstart",
+          function (e) {
+            if (e.touches && e.touches.length > 0) {
+              e.preventDefault();
+              isChartDragging = true;
+              handleScrubClientX(e.touches[0].clientX);
+            }
+          },
+          { passive: false }
+        );
+
+        tideChartSvgEl.addEventListener(
+          "touchmove",
+          function (e) {
+            if (e.touches && e.touches.length > 0) {
+              e.preventDefault();
+              handleScrubClientX(e.touches[0].clientX);
+            }
+          },
+          { passive: false }
+        );
+
+        tideChartSvgEl.addEventListener("touchend", function () {
+          isChartDragging = false;
+        });
+
+        function renderTideSvgChart(todayHours, liveHourFloat) {
+          var W = 720;
+          var H = 220;
+          var padL = 44;
+          var padR = 18;
+          var padT = 26;
+          var padB = 34;
+          var plotW = W - padL - padR;
+          var plotH = H - padT - padB;
+
+          var vals = todayHours.map(function (d) {
+            return d.seaLevel;
+          });
+          var minVal = Math.min.apply(null, vals);
+          var maxVal = Math.max.apply(null, vals);
+          var span = Math.max(0.4, maxVal - minVal);
+          var yMin = minVal - span * 0.16;
+          var yMax = maxVal + span * 0.22;
+
+          function xForHour(h) {
+            return padL + (h / 23) * plotW;
+          }
+
+          function yForVal(v) {
+            return padT + ((yMax - v) / (yMax - yMin)) * plotH;
+          }
+
+          var pts = todayHours.map(function (d, idx) {
+            return { x: xForHour(idx), y: yForVal(d.seaLevel), data: d, idx: idx };
+          });
+
+          var linePath = "M " + pts[0].x.toFixed(2) + " " + pts[0].y.toFixed(2);
+          for (var i = 0; i < pts.length - 1; i++) {
+            var p0 = pts[i === 0 ? i : i - 1];
+            var p1 = pts[i];
+            var p2 = pts[i + 1];
+            var p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+
+            var cp1x = p1.x + (p2.x - p0.x) / 6;
+            var cp1y = p1.y + (p2.y - p0.y) / 6;
+            var cp2x = p2.x - (p3.x - p1.x) / 6;
+            var cp2y = p2.y - (p3.y - p1.y) / 6;
+
+            linePath +=
+              " C " +
+              cp1x.toFixed(2) +
+              " " +
+              cp1y.toFixed(2) +
+              ", " +
+              cp2x.toFixed(2) +
+              " " +
+              cp2y.toFixed(2) +
+              ", " +
+              p2.x.toFixed(2) +
+              " " +
+              p2.y.toFixed(2);
+          }
+
+          var bottomY = padT + plotH;
+          var areaPath =
+            linePath +
+            " L " +
+            pts[pts.length - 1].x.toFixed(2) +
+            " " +
+            bottomY +
+            " L " +
+            pts[0].x.toFixed(2) +
+            " " +
+            bottomY +
+            " Z";
+
+          var zeroY = yForVal(0);
+          var showZeroLine = zeroY >= padT && zeroY <= bottomY;
+
+          var svgMarkup = "";
+          svgMarkup += "<defs>";
+          svgMarkup +=
+            '<linearGradient id="tideAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#0284C7" stop-opacity="0.32" />' +
+            '<stop offset="70%" stop-color="#0D9488" stop-opacity="0.10" />' +
+            '<stop offset="100%" stop-color="#0D9488" stop-opacity="0.01" />' +
+            "</linearGradient>";
+          svgMarkup +=
+            '<linearGradient id="tideStrokeGrad" x1="0" y1="0" x2="1" y2="0">' +
+            '<stop offset="0%" stop-color="#0284C7" />' +
+            '<stop offset="100%" stop-color="#0D9488" />' +
+            "</linearGradient>";
+          svgMarkup += "</defs>";
+
+          var yTicks = [maxVal, showZeroLine ? 0 : (maxVal + minVal) / 2, minVal];
+          yTicks.forEach(function (tv) {
+            var ty = yForVal(tv);
+            var isZero = Math.abs(tv) < 0.005;
+            svgMarkup +=
+              '<line x1="' +
+              padL +
+              '" y1="' +
+              ty.toFixed(1) +
+              '" x2="' +
+              (W - padR) +
+              '" y2="' +
+              ty.toFixed(1) +
+              '" stroke="' +
+              (isZero ? "#94A3B8" : "#E2E8F0") +
+              '" stroke-width="1" ' +
+              (isZero ? 'stroke-dasharray="4 4"' : "") +
+              " />";
+            svgMarkup +=
+              '<text x="' +
+              (padL - 8) +
+              '" y="' +
+              (ty + 3.5).toFixed(1) +
+              '" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">' +
+              (tv > 0 ? "+" : "") +
+              tv.toFixed(1) +
+              "m</text>";
+          });
+
+          [0, 6, 12, 18, 23].forEach(function (hr) {
+            var tx = xForHour(hr);
+            var label =
+              hr === 0 ? "12 AM" : hr === 6 ? "6 AM" : hr === 12 ? "12 PM" : hr === 18 ? "6 PM" : "11 PM";
+            svgMarkup +=
+              '<text x="' +
+              tx.toFixed(1) +
+              '" y="' +
+              (H - 8) +
+              '" text-anchor="' +
+              (hr === 0 ? "start" : hr === 23 ? "end" : "middle") +
+              '" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">' +
+              label +
+              "</text>";
+          });
+
+          svgMarkup += '<path d="' + areaPath + '" fill="url(#tideAreaGrad)" />';
+          svgMarkup +=
+            '<path d="' +
+            linePath +
+            '" fill="none" stroke="url(#tideStrokeGrad)" stroke-width="2.75" stroke-linecap="round" />';
+
+          // Persistent live/scrubbing guide line + glowing dot
+          svgMarkup +=
+            '<line id="tideGuideLine" x1="' +
+            padL +
+            '" y1="' +
+            padT +
+            '" x2="' +
+            padL +
+            '" y2="' +
+            bottomY +
+            '" stroke="#0D9488" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.78" />';
+          svgMarkup +=
+            '<circle id="tideDotGlow" class="tide-live-glow" cx="' +
+            padL +
+            '" cy="' +
+            padT +
+            '" r="11" fill="#0D9488" opacity="0.24" />';
+          svgMarkup +=
+            '<circle id="tideDotCore" cx="' +
+            padL +
+            '" cy="' +
+            padT +
+            '" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2" />';
+          svgMarkup +=
+            '<text id="tideDotLabel" x="' +
+            padL +
+            '" y="' +
+            padT +
+            '" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0F172A"></text>';
+
+          tideChartSvgEl.innerHTML = svgMarkup;
+
+          currentChartState = {
+            W: W,
+            H: H,
+            padL: padL,
+            padR: padR,
+            padT: padT,
+            padB: padB,
+            plotW: plotW,
+            plotH: plotH,
+            yMin: yMin,
+            yMax: yMax,
+            todayHours: todayHours,
+            liveHourFloat: liveHourFloat
+          };
+
+          updateChartMarker(liveHourFloat, false);
+        }
+
+        function renderMarineData(port, payload) {
+          var hourly = payload.hourly || {};
+          var times = hourly.time || [];
+          var heights = hourly.sea_level_height_msl || [];
+          var waves = hourly.wave_height || [];
+
+          var ist = getIstParts(new Date());
+          var todayPrefix = ist.year + "-" + ist.month + "-" + ist.day;
+          var currentHourInt = parseInt(ist.hour, 10) || 0;
+          var currentMinInt = parseInt(ist.minute, 10) || 0;
+          var currentIso = todayPrefix + "T" + ist.hour + ":00";
+
+          var todayIndices = [];
+          for (var i = 0; i < times.length; i++) {
+            if (times[i].indexOf(todayPrefix) === 0) {
+              todayIndices.push(i);
+            }
+          }
+          if (todayIndices.length < 24) {
+            todayIndices = [];
+            for (var j = 0; j < Math.min(24, times.length); j++) {
+              todayIndices.push(j);
+            }
+          }
+
+          var todayHours = todayIndices.map(function (idx) {
+            var sl = heights[idx];
+            var wh = waves[idx];
+            return {
+              timeStr: times[idx],
+              hour: parseIsoHour(times[idx]),
+              seaLevel: sl !== null && sl !== undefined ? Number(sl) : 0,
+              waveHeight: wh !== null && wh !== undefined ? Number(wh) : null
+            };
+          });
+
+          var currentIdx = times.indexOf(currentIso);
+          if (currentIdx === -1) {
+            currentIdx = Math.min(todayHours.length - 1, currentHourInt);
+          }
+
+          var currTide =
+            heights[currentIdx] !== null && heights[currentIdx] !== undefined
+              ? Number(heights[currentIdx])
+              : todayHours[currentHourInt]
+                ? todayHours[currentHourInt].seaLevel
+                : 0;
+          var currWave =
+            waves[currentIdx] !== null && waves[currentIdx] !== undefined
+              ? Number(waves[currentIdx])
+              : todayHours[currentHourInt]
+                ? todayHours[currentHourInt].waveHeight
+                : null;
+
+          var nextIdx = currentIdx + 1 < heights.length ? currentIdx + 1 : currentIdx;
+          var nextTide =
+            heights[nextIdx] !== null && heights[nextIdx] !== undefined
+              ? Number(heights[nextIdx])
+              : currTide;
+          var tideDiff = nextTide - currTide;
+          var isRising = tideDiff >= 0;
+
+          var peakHigh = todayHours[0];
+          var lowestLow = todayHours[0];
+          for (var k = 1; k < todayHours.length; k++) {
+            if (todayHours[k].seaLevel > peakHigh.seaLevel) peakHigh = todayHours[k];
+            if (todayHours[k].seaLevel < lowestLow.seaLevel) lowestLow = todayHours[k];
+          }
+
+          tideStationNameEl.textContent = port.name;
+          tideCoordsEl.textContent = port.coordsLabel;
+
+          if (payload.isFallback) {
+            tideFallbackNoticeEl.textContent =
+              "Live Open-Meteo Marine API is temporarily unreachable — displaying calibrated Bay of Bengal semi-diurnal tidal reference.";
+            tideFallbackNoticeEl.classList.remove("is-hidden");
+            tideSyncStatusEl.textContent = "Offline fallback active";
+          } else {
+            tideFallbackNoticeEl.classList.add("is-hidden");
+            tideSyncStatusEl.textContent = "Synced at " + formatClockShort(new Date());
+          }
+
+          currentTideValEl.textContent = formatMeters(currTide, true);
+          currentWaveValEl.textContent =
+            currWave !== null
+              ? "Wave Height: " + formatMeters(currWave, false)
+              : "Wave Height: Coastal sheltered";
+
+          tideTrendBadgeEl.classList.remove("is-rising", "is-falling");
+          if (isRising) {
+            tideTrendBadgeEl.classList.add("is-rising");
+            tideTrendBadgeEl.textContent = "▲ Rising Tide (High Tide Approaching)";
+          } else {
+            tideTrendBadgeEl.classList.add("is-falling");
+            tideTrendBadgeEl.textContent = "▼ Falling Tide (Low Tide Approaching)";
+          }
+          tideTrendSubEl.textContent =
+            "Next hour delta: " + (tideDiff >= 0 ? "+" : "") + tideDiff.toFixed(2) + " m";
+
+          highTideHeightEl.textContent = formatMeters(peakHigh.seaLevel, true);
+          highTideTimeEl.textContent = "Peak at " + formatHour12(peakHigh.hour) + " IST";
+
+          lowTideHeightEl.textContent = formatMeters(lowestLow.seaLevel, true);
+          lowTideTimeEl.textContent = "Low at " + formatHour12(lowestLow.hour) + " IST";
+
+          var liveHourFloat = currentHourInt + currentMinInt / 60;
+          renderTideSvgChart(todayHours, liveHourFloat);
+        }
+
+        function fetchMarineForPort(portKey, forceRefresh) {
+          var port = PORTS[portKey];
+          if (!port) return;
+
+          tideStationNameEl.textContent = port.name;
+          tideCoordsEl.textContent = port.coordsLabel;
+
+          if (!forceRefresh && tideCache[portKey]) {
+            renderMarineData(port, tideCache[portKey]);
+            return;
+          }
+
+          tideSyncStatusEl.textContent = "Fetching live Open-Meteo marine data…";
+
+          if (activeController && typeof activeController.abort === "function") {
+            activeController.abort();
+          }
+          activeController = typeof AbortController !== "undefined" ? new AbortController() : null;
+
+          var url =
+            "https://marine-api.open-meteo.com/v1/marine?latitude=" +
+            port.lat +
+            "&longitude=" +
+            port.lon +
+            "&hourly=wave_height,sea_level_height_msl&timezone=Asia%2FKolkata&forecast_days=2";
+
+          fetch(url, activeController ? { signal: activeController.signal } : {})
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (
+                !data ||
+                !data.hourly ||
+                !Array.isArray(data.hourly.sea_level_height_msl) ||
+                data.hourly.sea_level_height_msl.length === 0
+              ) {
+                throw new Error("Incomplete marine payload");
+              }
+              data.isFallback = false;
+              tideCache[portKey] = data;
+              if (activePortKey === portKey) {
+                renderMarineData(port, data);
+              }
+            })
+            .catch(function (err) {
+              if (err && err.name === "AbortError") return;
+              var fallback = buildSyntheticTideFallback(port);
+              if (activePortKey === portKey) {
+                renderMarineData(port, fallback);
+              }
+            });
+        }
+
+        portButtons.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var portKey = btn.getAttribute("data-port");
+            if (!portKey || portKey === activePortKey) return;
+            activePortKey = portKey;
+
+            portButtons.forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+
+            fetchMarineForPort(portKey, false);
+          });
+        });
+
+        refreshTideBtn.addEventListener("click", function () {
+          fetchMarineForPort(activePortKey, true);
+        });
+
+        fetchMarineForPort(activePortKey, false);
+
+        // =========================================================
+        // 4. INTERACTIVE ARCHIPELAGO MAP LOCATOR
+        // =========================================================
+        var mapInfo = {
+          la: {
+            name: "Little Andaman & Hut Bay",
+            stat: "18,823 (2011) · ~20,000 (2026)"
+          },
+          sa: {
+            name: "South Andaman District",
+            stat: "238,142 (2011) · ~254,000 (2026)"
+          },
+          nma: {
+            name: "North & Middle Andaman District",
+            stat: "105,597 (2011) · ~112,500 (2026)"
+          },
+          nicobar: {
+            name: "Nicobar District",
+            stat: "36,842 (2011) · ~39,500 (2026)"
+          }
+        };
+
+        var mapRegions = document.querySelectorAll("[data-region-key]");
+        var mapSelectedNameEl = document.getElementById("mapSelectedName");
+        var mapSelectedStatEl = document.getElementById("mapSelectedStat");
+
+        function selectMapRegion(key) {
+          var info = mapInfo[key];
+          if (!info) return;
+          mapSelectedNameEl.innerHTML = "<strong>" + info.name + "</strong>";
+          mapSelectedStatEl.textContent = info.stat;
+        }
+
+        mapRegions.forEach(function (el) {
+          var key = el.getAttribute("data-region-key");
+          el.addEventListener("mouseenter", function () {
+            selectMapRegion(key);
+          });
+          el.addEventListener("click", function () {
+            selectMapRegion(key);
+          });
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectMapRegion(key);
+            }
+          });
+        });
+
+        // =========================================================
+        // 5. OFFICIAL SPOKEN LANGUAGES (Census of India)
+        // =========================================================
+        var languages = [
+          { name: "Bengali", pct: 28.49 },
+          { name: "Hindi", pct: 19.29 },
+          { name: "Tamil", pct: 15.20 },
+          { name: "Telugu", pct: 13.24 },
+          { name: "Nicobarese", pct: 7.65 },
+          { name: "Malayalam", pct: 7.22 },
+          { name: "Kurukh", pct: 3.96 },
+          { name: "Others", pct: 4.95 }
+        ];
+
+        var languageListEl = document.getElementById("languageList");
+        var langSortBtns = document.querySelectorAll("[data-lang-sort]");
+
+        function renderLanguages(sortBy) {
+          var items = languages.slice();
+          if (sortBy === "alpha") {
+            items.sort(function (a, b) {
+              return a.name.localeCompare(b.name);
+            });
+          } else {
+            items.sort(function (a, b) {
+              return b.pct - a.pct;
+            });
+          }
+
+          var maxPct = 30;
+          languageListEl.innerHTML = "";
+
+          items.forEach(function (lang) {
+            var speakers = Math.round((dateAdjustedBaseline * lang.pct) / 100);
+            var barWidth = Math.min(100, (lang.pct / maxPct) * 100).toFixed(1);
+
+            var row = document.createElement("div");
+            row.className = "lang-row";
+
+            var top = document.createElement("div");
+            top.className = "lang-row-top";
+
+            var nameEl = document.createElement("span");
+            nameEl.className = "lang-name";
+            nameEl.textContent = lang.name;
+
+            var statsEl = document.createElement("span");
+            statsEl.className = "lang-stats";
+            statsEl.innerHTML =
+              "<strong>" + lang.pct.toFixed(2) + "%</strong> · ~" + formatNumber(speakers);
+
+            top.appendChild(nameEl);
+            top.appendChild(statsEl);
+
+            var track = document.createElement("div");
+            track.className = "lang-track";
+
+            var fill = document.createElement("div");
+            fill.className = "lang-fill";
+            fill.style.width = barWidth + "%";
+
+            track.appendChild(fill);
+            row.appendChild(top);
+            row.appendChild(track);
+            languageListEl.appendChild(row);
+          });
+        }
+
+        langSortBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var mode = btn.getAttribute("data-lang-sort");
+            langSortBtns.forEach(function (b) {
+              var active = b === btn;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-selected", active ? "true" : "false");
+            });
+            renderLanguages(mode);
+          });
+        });
+
+        renderLanguages("share");
+
+        // =========================================================
+        // 6. APP-LIKE FULL-SCREEN VIEW SWITCHER (Single-Line Pill Bar)
+        // =========================================================
+        var pillNavEl = document.getElementById("pillNav");
+        var navPills = Array.prototype.slice.call(
+          document.querySelectorAll(".nav-pill[data-view-target]")
+        );
+        var viewPanels = Array.prototype.slice.call(document.querySelectorAll(".view-panel[data-view]"));
+        var mainViewsEl = document.getElementById("mainViews");
+        var brandHomeEl = document.querySelector("[data-brand-home]");
+
+        function switchView(targetView) {
+          if (!targetView) return;
+
+          // Toggle main container visibility cleanly so Hero or Sources has no dead whitespace
+          if (targetView === "live-population" || targetView === "sources") {
+            mainViewsEl.classList.add("is-hidden");
+          } else {
+            mainViewsEl.classList.remove("is-hidden");
+          }
+
+          viewPanels.forEach(function (panel) {
+            var isMatch = panel.getAttribute("data-view") === targetView;
+            panel.classList.toggle("is-view-active", isMatch);
+          });
+
+          var activeEl = null;
+          navPills.forEach(function (pill) {
+            var isMatch = pill.getAttribute("data-view-target") === targetView;
+            pill.classList.toggle("is-active", isMatch);
+            pill.setAttribute("aria-selected", isMatch ? "true" : "false");
+            if (isMatch) activeEl = pill;
+          });
+
+          if (activeEl && pillNavEl) {
+            var targetScrollLeft =
+              activeEl.offsetLeft - pillNavEl.clientWidth / 2 + activeEl.offsetWidth / 2;
+            pillNavEl.scrollTo({
+              left: Math.max(0, targetScrollLeft),
+              behavior: "smooth"
+            });
+          }
+
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        navPills.forEach(function (pill) {
+          pill.addEventListener("click", function () {
+            var targetView = pill.getAttribute("data-view-target");
+            switchView(targetView);
+          });
+        });
+
+        if (brandHomeEl) {
+          brandHomeEl.addEventListener("click", function (e) {
+            e.preventDefault();
+            switchView("live-population");
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
